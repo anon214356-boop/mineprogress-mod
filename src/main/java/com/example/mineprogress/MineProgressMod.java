@@ -9,5 +9,6 @@ public class MineProgressMod implements ModInitializer {
     public void onInitialize() {
         MineCoins.register();
         Pickaxes.register();
+        Bazaar.register();
     }
 }

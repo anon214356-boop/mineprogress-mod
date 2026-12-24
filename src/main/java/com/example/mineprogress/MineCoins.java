@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /** Balances are stored in hundredths of a coin: 5 means 0.05 MC. */
 public final class MineCoins {
@@ -40,12 +41,16 @@ public final class MineCoins {
     private static void onBreak(ServerLevel level, Player player, BlockPos pos, BlockState state) {
         // Always forget the mark, even in creative mode.
         boolean placed = PlacedBlocks.remove(level, pos);
+        // Tall plants and doors are marked only at their lower half.
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            placed |= PlacedBlocks.remove(level, pos.below());
+        }
         if (placed || player.isCreative()) {
             return;
         }
-        // Doors, beds and tall plants take two blocks; they pay nothing.
-        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                || state.hasProperty(BlockStateProperties.BED_PART)) {
+        // Beds take two blocks side by side; they pay nothing.
+        if (state.hasProperty(BlockStateProperties.BED_PART)) {
             return;
         }
         long reward = BlockValues.of(state);

@@ -60,7 +60,7 @@ public final class Pickaxes {
         return player.getAttachedOrElse(OWNED, 0);
     }
 
-    private static int tierOf(ItemStack stack) {
+    public static int tierOf(ItemStack stack) {
         int tier = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(TAG, 0);
         return tier >= 0 && tier < TIERS.length ? tier : 0;
     }
@@ -81,6 +81,10 @@ public final class Pickaxes {
     }
 
     private static int buy(ServerPlayer player) {
+        if (player.level().dimension() != Bazaar.LEVEL) {
+            player.sendSystemMessage(Component.literal("Покупать можно только на Базаре: /bazaar"));
+            return 0;
+        }
         int next = owned(player) + 1;
         if (next >= TIERS.length) {
             return show(player);
