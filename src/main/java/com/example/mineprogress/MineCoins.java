@@ -1,0 +1,53 @@
+package com.example.mineprogress;
+
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+/** Balances are stored in hundredths of a coin: 5 means 0.05 MC. */
+public final class MineCoins {
+    private static final long MAX = Long.MAX_VALUE / 2;
+
+    /** Saved with the player, kept after death, sent only to its owner. */
+    public static final AttachmentType<Long> BALANCE = AttachmentRegistry.create(
+            ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "balance"),
+            builder -> builder
+                    .initializer(() -> 0L)
+                    .persistent(Codec.LONG)
+                    .copyOnDeath()
+                    .syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
+
+    public static void register() {
+        BlockValues.load();
+        PlacedBlocks.register();
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel serverLevel) {
+                onBreak(serverLevel, player, pos, state);
+            }
+        });
+    }
+
+    private static void onBreak(ServerLevel level, Player player, BlockPos pos, BlockState state) {
+        // Always forget the mark, even in creative mode.
+        boolean placed = PlacedBlocks.remove(level, pos);
+        if (placed || player.isCreative()) {
+            return;
+        }
+        // Doors, beds and tall plants take two blocks; they pay nothing.
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                || state.hasProperty(BlockStateProperties.BED_PART)) {
+            return;
+        }
+        long balance = player.getAttachedOrElse(BALANCE, 0L);
+        player.setAttached(BALANCE, Math.min(MAX, balance + BlockValues.of(state)));
+    }
+}

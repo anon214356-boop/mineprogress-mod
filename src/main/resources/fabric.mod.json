@@ -6,13 +6,20 @@
   "description": "Добывайте блоки, зарабатывайте MineCoin.",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.example.mineprogress.MineProgressMod"],
-    "client": ["com.example.mineprogress.client.MineProgressClient"]
+    "main": [
+      "com.example.mineprogress.MineProgressMod"
+    ],
+    "client": [
+      "com.example.mineprogress.client.MineProgressClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "1.21.8",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "mineprogress.mixins.json"
+  ]
 }
