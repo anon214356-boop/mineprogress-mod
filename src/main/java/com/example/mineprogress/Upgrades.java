@@ -33,9 +33,9 @@ public final class Upgrades {
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "speed");
 
     public enum Kind {
-        WEALTH("Богатство", "+5% монет за уровень", Items.GOLD_INGOT, 20, 20),
-        SPEED("Скорость", "+5% скорости копания за уровень", Items.SUGAR, 20, 22),
-        RADIUS("Радиус", "2x2, 3x3, 4x4, 5x5. Боковые блоки за полцены", Items.TNT, 4, 24);
+        WEALTH("Богатство", "+5% монет за уровень", Items.GOLD_INGOT, 20, 29),
+        SPEED("Скорость", "+5% скорости копания за уровень", Items.SUGAR, 20, 31),
+        RADIUS("Радиус", "2x2, 3x3, 4x4, 5x5. Боковые блоки за полцены", Items.TNT, 4, 33);
 
         private final String title;
         private final String about;
