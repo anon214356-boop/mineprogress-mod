@@ -1,6 +1,9 @@
 package com.example.mineprogress;
 
 import com.mojang.serialization.Codec;
+import com.mojang.brigadier.arguments.LongArgumentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -31,11 +34,33 @@ public final class MineCoins {
     public static void register() {
         BlockValues.load();
         PlacedBlocks.register();
+
+        // Test command, only for worlds with cheats enabled.
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                dispatcher.register(Commands.literal("coins")
+                        .requires(source -> source.hasPermission(2))
+                        .then(Commands.argument("amount", LongArgumentType.longArg(1, 1_000_000_000L))
+                                .executes(context -> {
+                                    add(context.getSource().getPlayerOrException(),
+                                            LongArgumentType.getLong(context, "amount") * 100);
+                                    return 1;
+                                }))));
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel serverLevel) {
                 onBreak(serverLevel, player, pos, state);
             }
         });
+    }
+
+    /** Full price of one block with the pickaxe and wealth bonuses, in hundredths. */
+    static long reward(ServerPlayer player, BlockState state) {
+        long value = BlockValues.of(state) * Pickaxes.multiplier(player) / 10;
+        return value * (100 + 5 * Upgrades.level(player, Upgrades.Kind.WEALTH)) / 100;
+    }
+
+    static void add(ServerPlayer player, long amount) {
+        long balance = player.getAttachedOrElse(BALANCE, 0L);
+        player.setAttached(BALANCE, balance + Math.min(amount, MAX - balance));
     }
 
     private static void onBreak(ServerLevel level, Player player, BlockPos pos, BlockState state) {
@@ -53,11 +78,9 @@ public final class MineCoins {
         if (state.hasProperty(BlockStateProperties.BED_PART)) {
             return;
         }
-        long reward = BlockValues.of(state);
         if (player instanceof ServerPlayer serverPlayer) {
-            reward = reward * Pickaxes.multiplier(serverPlayer) / 10;
+            add(serverPlayer, reward(serverPlayer, state));
+            Upgrades.mineArea(level, serverPlayer, pos);
         }
-        long balance = player.getAttachedOrElse(BALANCE, 0L);
-        player.setAttached(BALANCE, Math.min(MAX, balance + reward));
     }
 }

@@ -11,5 +11,6 @@ public class MineProgressMod implements ModInitializer {
         Pickaxes.register();
         Bazaar.register();
         Portal.register();
+        Upgrades.register();
     }
 }

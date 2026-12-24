@@ -79,7 +79,7 @@ public final class Pickaxes {
         fill(player, icons);
         player.openMenu(new SimpleMenuProvider(
                 (id, inventory, opener) -> new ShopMenu(id, inventory, icons),
-                Component.literal("Магазин кирок")));
+                Component.literal("Магазин Шахтёра")));
     }
 
     private static void fill(ServerPlayer player, SimpleContainer icons) {
@@ -95,6 +95,7 @@ public final class Pickaxes {
                     Component.literal(status))));
             icons.setItem(9 + tier, icon);
         }
+        Upgrades.fill(player, icons);
     }
 
     /** A chest window used as a menu: items can never be taken out of it. */
@@ -112,6 +113,9 @@ public final class Pickaxes {
                 if (type == ClickType.PICKUP && slot == 10 + owned(serverPlayer)
                         && slot < 9 + TIERS.length) {
                     buy(serverPlayer);
+                    fill(serverPlayer, icons);
+                }
+                if (type == ClickType.PICKUP && Upgrades.click(serverPlayer, slot)) {
                     fill(serverPlayer, icons);
                 }
                 // Undo whatever the client thinks it moved.
