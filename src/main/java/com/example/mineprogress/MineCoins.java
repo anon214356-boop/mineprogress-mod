@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -47,7 +48,11 @@ public final class MineCoins {
                 || state.hasProperty(BlockStateProperties.BED_PART)) {
             return;
         }
+        long reward = BlockValues.of(state);
+        if (player instanceof ServerPlayer serverPlayer) {
+            reward = reward * Pickaxes.multiplier(serverPlayer) / 10;
+        }
         long balance = player.getAttachedOrElse(BALANCE, 0L);
-        player.setAttached(BALANCE, Math.min(MAX, balance + BlockValues.of(state)));
+        player.setAttached(BALANCE, Math.min(MAX, balance + reward));
     }
 }

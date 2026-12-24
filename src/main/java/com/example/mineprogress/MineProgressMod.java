@@ -8,5 +8,6 @@ public class MineProgressMod implements ModInitializer {
     @Override
     public void onInitialize() {
         MineCoins.register();
+        Pickaxes.register();
     }
 }
