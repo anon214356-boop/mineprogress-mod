@@ -17,6 +17,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.InteractionResult;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 
 import java.util.Set;
 
@@ -26,6 +29,8 @@ public final class Bazaar {
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "bazaar"));
     private static final int FLOOR = 64;
     private static final int RADIUS = 10;
+
+    private static final BlockPos SHOP = new BlockPos(0, FLOOR + 1, -5);
 
     /** Where to send the player back to. */
     private static final AttachmentType<GlobalPos> RETURN = AttachmentRegistry.create(
@@ -38,9 +43,22 @@ public final class Bazaar {
                         .executes(context -> toggle(context.getSource().getServer(),
                                 context.getSource().getPlayerOrException()))));
 
-        // Nobody can break the island, except in creative mode.
+        // The island cannot be broken, but blocks placed by players can.
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) ->
-                level.dimension() != LEVEL || player.isCreative());
+                level.dimension() != LEVEL || player.isCreative()
+                        || level instanceof ServerLevel server && (PlacedBlocks.contains(server, pos)
+                        || state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                        && PlacedBlocks.contains(server, pos.below())));
+
+        // The emerald block on the island opens the shop.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (level.dimension() == LEVEL && hit.getBlockPos().equals(SHOP)
+                    && player instanceof ServerPlayer serverPlayer) {
+                Pickaxes.openShop(serverPlayer);
+                return InteractionResult.SUCCESS;
+            }
+            return InteractionResult.PASS;
+        });
 
         // Falling off the island brings the player back.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -53,7 +71,7 @@ public final class Bazaar {
         });
     }
 
-    private static int toggle(MinecraftServer server, ServerPlayer player) {
+    static int toggle(MinecraftServer server, ServerPlayer player) {
         if (player.level().dimension() == LEVEL) {
             GlobalPos back = player.getAttached(RETURN);
             ServerLevel target = back == null ? null : server.getLevel(back.dimension());
@@ -71,9 +89,10 @@ public final class Bazaar {
             return 0;
         }
         build(bazaar);
+        bazaar.setBlockAndUpdate(SHOP, Blocks.EMERALD_BLOCK.defaultBlockState());
         player.setAttached(RETURN, GlobalPos.of(player.level().dimension(), player.blockPosition()));
         move(player, bazaar, 0.5, FLOOR + 1, 0.5);
-        player.sendSystemMessage(Component.literal("Базар Шахтёра. Магазин: /pickaxe, назад: /bazaar"));
+        player.sendSystemMessage(Component.literal("Базар Шахтёра. Магазин: нажмите правой кнопкой на изумрудный блок."));
         return 1;
     }
 

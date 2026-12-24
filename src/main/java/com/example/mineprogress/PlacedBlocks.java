@@ -29,6 +29,10 @@ public final class PlacedBlocks {
         chunk.setAttached(PLACED, copy);
     }
 
+    public static boolean contains(ServerLevel level, BlockPos pos) {
+        return level.getChunkAt(pos).getAttachedOrElse(PLACED, Set.of()).contains(pos.asLong());
+    }
+
     /** Returns true if the block at this position had been placed by a player. */
     public static boolean remove(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkAt(pos);

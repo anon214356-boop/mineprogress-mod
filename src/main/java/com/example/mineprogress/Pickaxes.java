@@ -5,6 +5,15 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.component.ItemLore;
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
@@ -63,6 +72,57 @@ public final class Pickaxes {
     public static int tierOf(ItemStack stack) {
         int tier = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getIntOr(TAG, 0);
         return tier >= 0 && tier < TIERS.length ? tier : 0;
+    }
+
+    static void openShop(ServerPlayer player) {
+        SimpleContainer icons = new SimpleContainer(27);
+        fill(player, icons);
+        player.openMenu(new SimpleMenuProvider(
+                (id, inventory, opener) -> new ShopMenu(id, inventory, icons),
+                Component.literal("Магазин кирок")));
+    }
+
+    private static void fill(ServerPlayer player, SimpleContainer icons) {
+        int owned = owned(player);
+        for (int tier = 1; tier < TIERS.length; tier++) {
+            ItemStack icon = new ItemStack(TIERS[tier].item());
+            icon.set(DataComponents.ITEM_NAME, Component.literal(TIERS[tier].name()));
+            String status = tier <= owned ? "Уже куплено"
+                    : tier == owned + 1 ? "Нажмите, чтобы купить" : "Сначала купите предыдущую";
+            icon.set(DataComponents.LORE, new ItemLore(List.of(
+                    Component.literal("Цена: " + TIERS[tier].price() + " MC"),
+                    Component.literal("Доход: x" + TIERS[tier].multiplier() / 10.0),
+                    Component.literal(status))));
+            icons.setItem(9 + tier, icon);
+        }
+    }
+
+    /** A chest window used as a menu: items can never be taken out of it. */
+    private static final class ShopMenu extends ChestMenu {
+        private final SimpleContainer icons;
+
+        ShopMenu(int id, Inventory inventory, SimpleContainer icons) {
+            super(MenuType.GENERIC_9x3, id, inventory, icons, 3);
+            this.icons = icons;
+        }
+
+        @Override
+        public void clicked(int slot, int button, ClickType type, Player player) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                if (type == ClickType.PICKUP && slot == 10 + owned(serverPlayer)
+                        && slot < 9 + TIERS.length) {
+                    buy(serverPlayer);
+                    fill(serverPlayer, icons);
+                }
+                // Undo whatever the client thinks it moved.
+                sendAllDataToRemote();
+            }
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int slot) {
+            return ItemStack.EMPTY;
+        }
     }
 
     private static int show(ServerPlayer player) {
