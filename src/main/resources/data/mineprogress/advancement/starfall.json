@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:amethyst",
+  "display": {
+    "icon": {
+      "id": "minecraft:nether_star"
+    },
+    "title": "Упавшая звезда",
+    "description": "Небо тоже кое-что задолжало",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

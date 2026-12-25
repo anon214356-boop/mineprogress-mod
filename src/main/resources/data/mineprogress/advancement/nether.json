@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:deep",
+  "display": {
+    "icon": {
+      "id": "minecraft:netherrack"
+    },
+    "title": "Горячая порода",
+    "description": "Долг Глубин тянется и в преисподнюю",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

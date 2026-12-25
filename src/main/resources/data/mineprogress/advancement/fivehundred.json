@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:hundred",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_pickaxe"
+    },
+    "title": "Ритм забоя",
+    "description": "Пятьсот ударов. Ты уже не считаешь, а слушаешь",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

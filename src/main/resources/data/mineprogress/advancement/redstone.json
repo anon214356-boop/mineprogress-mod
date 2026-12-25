@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:iron_ore",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": "Пульс горы",
+    "description": "Красная пыль дрожит, будто живая",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

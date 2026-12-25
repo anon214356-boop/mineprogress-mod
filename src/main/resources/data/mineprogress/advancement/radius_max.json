@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:radius",
+  "display": {
+    "icon": {
+      "id": "minecraft:tnt_minecart"
+    },
+    "title": "Хозяин обвалов",
+    "description": "Стена пять на пять ложится к твоим ногам",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

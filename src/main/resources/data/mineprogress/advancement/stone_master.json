@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:hundred",
+  "display": {
+    "icon": {
+      "id": "minecraft:stone_bricks"
+    },
+    "title": "Каменный счёт",
+    "description": "Тысяча камней. Гора ведёт им учёт",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

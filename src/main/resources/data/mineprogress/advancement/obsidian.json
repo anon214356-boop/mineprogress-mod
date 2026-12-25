@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:deep",
+  "display": {
+    "icon": {
+      "id": "minecraft:obsidian"
+    },
+    "title": "Застывший гнев",
+    "description": "Огонь уснул. Не буди его",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

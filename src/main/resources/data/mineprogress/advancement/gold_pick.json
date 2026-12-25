@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:golden_pickaxe"
+    },
+    "title": "Праздничный инструмент",
+    "description": "Мягкое, зато как блестит",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

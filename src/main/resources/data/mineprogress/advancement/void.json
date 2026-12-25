@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:starfall",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_eye"
+    },
+    "title": "Зов пустоты",
+    "description": "Кирка легче воздуха и тяжелее вины",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
