@@ -2,9 +2,13 @@ package com.example.mineprogress.client;
 
 import com.example.mineprogress.Combo;
 import com.example.mineprogress.Dust;
+import com.example.mineprogress.Guide;
 import com.example.mineprogress.MineCoins;
 import com.example.mineprogress.MineProgressMod;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.InteractionResult;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,6 +36,15 @@ public class MineProgressClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // Right click with the handbook opens the bestiary instead of the plain book.
+        UseItemCallback.EVENT.register((player, level, hand) -> {
+            if (level instanceof ClientLevel && Guide.isGuide(player.getItemInHand(hand))) {
+                Minecraft.getInstance().setScreen(new BestiaryScreen());
+                return InteractionResult.FAIL; // do not tell the server to open the vanilla book
+            }
+            return InteractionResult.PASS;
+        });
+
         HudElementRegistry.addLast(
                 ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "balance"),
                 (graphics, tickCounter) -> {

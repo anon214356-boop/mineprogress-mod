@@ -1,6 +1,10 @@
 package com.example.mineprogress;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -18,9 +22,14 @@ import java.util.Map;
 /** Remembers what each player has mined and hands out the mod's advancements. */
 public final class Journal {
     /** Block id to number mined. The handbook will show this list later. */
-    private static final AttachmentType<Map<String, Integer>> MINED = AttachmentRegistry.create(
+    public static final AttachmentType<Map<String, Integer>> MINED = AttachmentRegistry.create(
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "mined"),
-            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
+            builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath()
+                    .syncWith(mapCodec(), AttachmentSyncPredicate.targetOnly()));
+
+    private static StreamCodec<ByteBuf, Map<String, Integer>> mapCodec() {
+        return ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.VAR_INT);
+    }
 
     private static int ticks;
 
