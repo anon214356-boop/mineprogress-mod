@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:stone_master",
+  "display": {
+    "icon": {
+      "id": "minecraft:cobbled_deepslate"
+    },
+    "title": "Ниже корней",
+    "description": "Здесь камень темнее, а эхо длиннее",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

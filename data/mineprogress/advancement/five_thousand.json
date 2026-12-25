@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:thousand",
+  "display": {
+    "icon": {
+      "id": "minecraft:polished_deepslate"
+    },
+    "title": "Смена без конца",
+    "description": "Факел догорел трижды, а ты всё там же",
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

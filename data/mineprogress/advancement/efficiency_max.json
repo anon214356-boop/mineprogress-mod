@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:enchant",
+  "display": {
+    "icon": {
+      "id": "minecraft:experience_bottle"
+    },
+    "title": "Быстрее эха",
+    "description": "Удар звучит раньше, чем ты замахнулся",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

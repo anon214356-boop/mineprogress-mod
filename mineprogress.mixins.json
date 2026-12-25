@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "package": "com.example.mineprogress.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BlockItemMixin",
+    "ItemEntityMixin",
+    "BlockDropsMixin",
+    "SlotMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

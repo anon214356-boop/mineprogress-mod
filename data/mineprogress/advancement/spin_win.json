@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:bazaar",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_nugget"
+    },
+    "title": "Фарт копателя",
+    "description": "Сегодня гора в хорошем настроении",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

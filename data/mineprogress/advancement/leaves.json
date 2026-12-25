@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:logs",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_leaves"
+    },
+    "title": "Последняя зелень",
+    "description": "Запомни этот цвет. Внизу его нет",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

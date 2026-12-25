@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:coal",
+  "display": {
+    "icon": {
+      "id": "minecraft:raw_iron"
+    },
+    "title": "Ржавые слёзы",
+    "description": "Из этой руды ковали замки на старых шахтах",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

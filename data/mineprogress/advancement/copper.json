@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:coal",
+  "display": {
+    "icon": {
+      "id": "minecraft:copper_ingot"
+    },
+    "title": "Зелёная жила",
+    "description": "Медь стареет красиво, в отличие от копателей",
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

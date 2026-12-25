@@ -1,0 +1,18 @@
+{
+  "parent": "mineprogress:spin_win",
+  "display": {
+    "icon": {
+      "id": "minecraft:emerald_block"
+    },
+    "title": "Жила всей жизни",
+    "description": "x50. Такое рассказывают внукам",
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
