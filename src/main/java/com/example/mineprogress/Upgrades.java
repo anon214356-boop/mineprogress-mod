@@ -33,9 +33,10 @@ public final class Upgrades {
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "speed");
 
     public enum Kind {
-        WEALTH("Богатство", "+5% монет за уровень", Items.GOLD_INGOT, 20, 29),
-        SPEED("Скорость", "+5% скорости копания за уровень", Items.SUGAR, 20, 31),
-        RADIUS("Радиус", "2x2, 3x3, 4x4, 5x5. Боковые блоки за полцены", Items.TNT, 4, 33);
+        WEALTH("Богатство", "+5% монет за уровень", Items.GOLD_INGOT, 20, 28),
+        SPEED("Скорость", "+5% скорости копания за уровень", Items.SUGAR, 20, 30),
+        RADIUS("Радиус", "2x2, 3x3, 4x4, 5x5. Боковые блоки за полцены", Items.TNT, 4, 32),
+        COMBO("Комбо", "Дольше держится и растёт до x2, x3, x5, x10", Items.BLAZE_POWDER, 4, 34);
 
         private final String title;
         private final String about;
@@ -54,6 +55,9 @@ public final class Upgrades {
 
         /** Price of the next level in whole coins. */
         private long price(int level) {
+            if (this == COMBO) {
+                return 2000L << level;
+            }
             return this == RADIUS ? RADIUS_PRICES[level] : Math.round(500 * Math.pow(1.6, level));
         }
     }

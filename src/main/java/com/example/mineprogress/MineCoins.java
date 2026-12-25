@@ -55,7 +55,11 @@ public final class MineCoins {
     /** Full price of one block with the pickaxe and wealth bonuses, in hundredths. */
     static long reward(ServerPlayer player, BlockState state) {
         long value = BlockValues.of(state) * Pickaxes.multiplier(player) / 10;
-        return value * (100 + 5 * Upgrades.level(player, Upgrades.Kind.WEALTH)) / 100;
+        value = value * (100 + 5 * Upgrades.level(player, Upgrades.Kind.WEALTH)) / 100;
+        // The combo does not multiply the event bonus. One block gives at most 100 000 MC.
+        long total = value * player.getAttachedOrElse(Combo.MULTIPLIER, 10) / 10
+                + value * MiniEvents.bonus(state) / 100;
+        return Math.min(total, 10_000_000L);
     }
 
     static void add(ServerPlayer player, long amount) {
@@ -79,6 +83,7 @@ public final class MineCoins {
             return;
         }
         if (player instanceof ServerPlayer serverPlayer) {
+            Combo.hit(serverPlayer);
             add(serverPlayer, reward(serverPlayer, state));
             Upgrades.mineArea(level, serverPlayer, pos);
         }

@@ -12,5 +12,7 @@ public class MineProgressMod implements ModInitializer {
         Bazaar.register();
         Portal.register();
         Upgrades.register();
+        Combo.register();
+        MiniEvents.register();
     }
 }

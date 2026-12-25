@@ -1,5 +1,6 @@
 package com.example.mineprogress.client;
 
+import com.example.mineprogress.Combo;
 import com.example.mineprogress.MineCoins;
 import com.example.mineprogress.MineProgressMod;
 import net.fabricmc.api.ClientModInitializer;
@@ -23,6 +24,10 @@ public class MineProgressClient implements ClientModInitializer {
                     String text = String.format(Locale.ROOT, "Монеты: %d.%02d MC", balance / 100, balance % 100);
                     int x = graphics.guiWidth() - client.font.width(text) - 6;
                     graphics.drawString(client.font, text, x, 6, 0xFFFFD700, true);
+                    int combo = client.player.getAttachedOrElse(Combo.MULTIPLIER, 10);
+                    if (combo > 10) {
+                        graphics.drawString(client.font, "Комбо x" + combo / 10.0, 6, 6, 0xFFFF8800, true);
+                    }
                 });
     }
 }
