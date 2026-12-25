@@ -77,8 +77,13 @@ public final class Wheel {
                 long win = pending.get(1);
                 if (multiplier == 0) {
                     show(player, "Пустота", "Ставка сгорела");
+                    Journal.award(player, "spin_lose");
                 } else {
                     MineCoins.add(player, win);
+                    Journal.award(player, "spin_win");
+                    if (multiplier == 50) {
+                        Journal.award(player, "jackpot");
+                    }
                     show(player, "x" + multiplier, "Выигрыш: " + win / 100.0 + " MC");
                     player.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1, 1);
                 }

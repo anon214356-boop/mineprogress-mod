@@ -8,6 +8,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -61,6 +62,47 @@ public final class Journal {
         give(server, player, "bazaar", player.level().dimension() == Bazaar.LEVEL);
         give(server, player, "dust", player.getAttachedOrElse(Dust.AMOUNT, 0) > 0);
         give(server, player, "radius", Upgrades.level(player, Upgrades.Kind.RADIUS) > 0);
+        give(server, player, "fivehundred", total >= 500);
+        give(server, player, "five_thousand", total >= 5000);
+        give(server, player, "twentyfive_thousand", total >= 25000);
+        give(server, player, "logs", count(mined, "oak_log") + count(mined, "spruce_log") + count(mined, "birch_log") >= 64);
+        give(server, player, "leaves", count(mined, "oak_leaves") + count(mined, "spruce_leaves") + count(mined, "birch_leaves") >= 64);
+        give(server, player, "dirt", count(mined, "dirt") + count(mined, "grass_block") >= 128);
+        give(server, player, "sand", count(mined, "sand") >= 64);
+        give(server, player, "stone_master", count(mined, "stone") >= 1000);
+        give(server, player, "deep", count(mined, "deepslate") >= 256);
+        give(server, player, "coal", count(mined, "coal_ore") + count(mined, "deepslate_coal_ore") >= 32);
+        give(server, player, "copper", count(mined, "copper_ore") + count(mined, "deepslate_copper_ore") >= 32);
+        give(server, player, "iron_ore", count(mined, "iron_ore") + count(mined, "deepslate_iron_ore") >= 32);
+        give(server, player, "gold_ore", count(mined, "gold_ore") + count(mined, "deepslate_gold_ore") >= 16);
+        give(server, player, "lapis", count(mined, "lapis_ore") + count(mined, "deepslate_lapis_ore") >= 16);
+        give(server, player, "redstone", count(mined, "redstone_ore") + count(mined, "deepslate_redstone_ore") >= 32);
+        give(server, player, "emerald_ore", count(mined, "emerald_ore") + count(mined, "deepslate_emerald_ore") >= 1);
+        give(server, player, "obsidian", count(mined, "obsidian") >= 1);
+        give(server, player, "nether", count(mined, "netherrack") >= 128);
+        give(server, player, "stone_pick", tier >= 2);
+        give(server, player, "gold_pick", tier >= 4);
+        give(server, player, "diamond_pick", tier >= 5);
+        give(server, player, "starfall", tier >= 9);
+        give(server, player, "void", tier >= 12);
+        give(server, player, "divine", tier >= 14);
+        give(server, player, "wealth", Upgrades.level(player, Upgrades.Kind.WEALTH) > 0);
+        give(server, player, "speed", Upgrades.level(player, Upgrades.Kind.SPEED) > 0);
+        give(server, player, "radius_max", Upgrades.level(player, Upgrades.Kind.RADIUS) >= 4);
+        give(server, player, "combo", player.getAttachedOrElse(Combo.MULTIPLIER, 10) >= 30);
+        give(server, player, "enchant", Enchants.level(player, Enchants.Kind.EFFICIENCY) > 0 || Enchants.level(player, Enchants.Kind.FORTUNE) > 0);
+        give(server, player, "efficiency_max", Enchants.level(player, Enchants.Kind.EFFICIENCY) >= 10);
+        give(server, player, "dust_ten", player.getAttachedOrElse(Dust.AMOUNT, 0) >= 10);
+        give(server, player, "rich", player.getAttachedOrElse(MineCoins.BALANCE, 0L) >= 10_000_000L);
+    }
+
+    private static int count(Map<String, Integer> mined, String block) {
+        return mined.getOrDefault("minecraft:" + block, 0);
+    }
+
+    /** For things that happen once and cannot be checked later, such as a wheel result. */
+    static void award(ServerPlayer player, String name) {
+        give(((ServerLevel) player.level()).getServer(), player, name, true);
     }
 
     private static void give(MinecraftServer server, ServerPlayer player, String name, boolean earned) {
