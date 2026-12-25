@@ -100,6 +100,7 @@ public final class MiniEvents {
     private static void announce(MinecraftServer server, String title, String subtitle) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+            Sounds.play(player, net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL.value());
             player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(subtitle)));
             player.connection.send(new ClientboundSetTitleTextPacket(
                     Component.literal(title).withStyle(style -> style.withColor(0xFFD700))));

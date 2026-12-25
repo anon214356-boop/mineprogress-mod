@@ -17,5 +17,6 @@ public class MineProgressMod implements ModInitializer {
         Enchants.register();
         Dust.register();
         Wheel.register();
+        Guide.register();
     }
 }

@@ -5,7 +5,8 @@
   "mixins": [
     "BlockItemMixin",
     "ItemEntityMixin",
-    "BlockDropsMixin"
+    "BlockDropsMixin",
+    "SlotMixin"
   ],
   "injectors": {
     "defaultRequire": 1

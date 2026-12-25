@@ -190,6 +190,7 @@ public final class Pickaxes {
         player.setAttached(OWNED, next);
         give(player, next);
         player.sendSystemMessage(Component.literal("Куплено: " + TIERS[next].name()));
+        Sounds.play(player, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP);
         return 1;
     }
 

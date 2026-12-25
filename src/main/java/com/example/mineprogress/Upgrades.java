@@ -120,6 +120,7 @@ public final class Upgrades {
             player.setAttached(kind.saved, level + 1);
             applySpeed(player);
             player.sendSystemMessage(Component.literal("Улучшено: " + kind.title));
+            Sounds.play(player, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP);
             return true;
         }
         return false;

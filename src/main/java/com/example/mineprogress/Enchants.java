@@ -204,6 +204,7 @@ public final class Enchants {
             }
             player.setAttached(MineCoins.BALANCE, balance - price);
             copy.put(kind.name(), level + 1);
+            Sounds.play(player, net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP);
         } else if (kind == Kind.SILK) {
             boolean off = copy.getOrDefault(SILK_OFF, 0) == 0;
             copy.put(SILK_OFF, off ? 1 : 0);

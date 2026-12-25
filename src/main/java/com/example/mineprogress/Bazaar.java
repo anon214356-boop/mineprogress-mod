@@ -114,6 +114,7 @@ public final class Bazaar {
 
     private static void move(ServerPlayer player, ServerLevel level, double x, double y, double z) {
         player.teleportTo(level, x, y, z, Set.of(), player.getYRot(), player.getXRot(), true);
+        Sounds.play(player, net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT);
     }
 
     /** Builds the island on the first visit. */
