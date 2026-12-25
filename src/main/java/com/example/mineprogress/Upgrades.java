@@ -193,6 +193,7 @@ public final class Upgrades {
             }
         }
         MineCoins.add(player, MineCoins.reward(player, state) / 2);
+        Journal.record(player, state);
         return true;
     }
 

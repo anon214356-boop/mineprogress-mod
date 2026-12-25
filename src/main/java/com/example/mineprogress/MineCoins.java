@@ -95,6 +95,7 @@ public final class MineCoins {
             }
             add(serverPlayer, reward);
             Dust.roll(serverPlayer);
+            Journal.record(serverPlayer, state);
             Enchants.extras(level, serverPlayer, pos, state);
             Upgrades.mineArea(level, serverPlayer, pos);
         }

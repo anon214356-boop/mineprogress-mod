@@ -18,5 +18,6 @@ public class MineProgressMod implements ModInitializer {
         Dust.register();
         Wheel.register();
         Guide.register();
+        Journal.register();
     }
 }

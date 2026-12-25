@@ -92,7 +92,7 @@ public final class Pickaxes {
         return TIERS[Math.min(held, owned(player))].multiplier();
     }
 
-    private static int owned(ServerPlayer player) {
+    static int owned(ServerPlayer player) {
         return player.getAttachedOrElse(OWNED, 0);
     }
 
