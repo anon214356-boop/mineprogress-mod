@@ -211,6 +211,28 @@ public final class Enchants {
         } else {
             return;
         }
+        save(player, copy);
+    }
+
+    /** For 10 dust: one free level of a random enchantment that is not maxed yet. */
+    static void random(ServerPlayer player) {
+        List<Kind> open = new ArrayList<>();
+        for (Kind kind : Kind.values()) {
+            if (level(player, kind) < kind.max) {
+                open.add(kind);
+            }
+        }
+        if (open.isEmpty() || !Dust.spend(player, 10)) {
+            return;
+        }
+        Kind kind = open.get(ThreadLocalRandom.current().nextInt(open.size()));
+        Map<String, Integer> copy = new HashMap<>(player.getAttachedOrElse(SAVED, Map.of()));
+        copy.put(kind.name(), level(player, kind) + 1);
+        save(player, copy);
+        player.sendSystemMessage(Component.literal("Получено: " + kind.title));
+    }
+
+    private static void save(ServerPlayer player, Map<String, Integer> copy) {
         player.setAttached(SAVED, copy);
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);

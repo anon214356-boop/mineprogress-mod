@@ -94,6 +94,7 @@ public final class MineCoins {
                 serverPlayer.displayClientMessage(Component.literal("Джекпот! x10"), true);
             }
             add(serverPlayer, reward);
+            Dust.roll(serverPlayer);
             Enchants.extras(level, serverPlayer, pos, state);
             Upgrades.mineArea(level, serverPlayer, pos);
         }

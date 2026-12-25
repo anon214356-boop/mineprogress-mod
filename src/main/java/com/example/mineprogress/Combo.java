@@ -3,6 +3,7 @@ package com.example.mineprogress;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
@@ -14,7 +15,7 @@ import java.util.UUID;
 
 /** Mining without long pauses raises a multiplier. */
 public final class Combo {
-    private static final int[] SECONDS = {15, 30, 60, 120, 120};
+    private static final int[] SECONDS = {15, 20, 25, 30, 30};
     private static final int[] CAPS = {15, 20, 30, 50, 100};
 
     private static final class State {
@@ -29,13 +30,25 @@ public final class Combo {
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "combo"),
             builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
+    /** Seconds until the combo is lost, for the screen. */
+    public static final AttachmentType<Integer> SECONDS_LEFT = AttachmentRegistry.create(
+            ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "combo_seconds"),
+            builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
     public static void register() {
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> STATES.clear());
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 State state = STATES.get(player.getUUID());
                 if (state != null && --state.ticksLeft <= 0) {
                     STATES.remove(player.getUUID());
                     player.setAttached(MULTIPLIER, 10);
+                    player.setAttached(SECONDS_LEFT, 0);
+                } else if (state != null) {
+                    int seconds = (state.ticksLeft + 19) / 20;
+                    if (seconds != player.getAttachedOrElse(SECONDS_LEFT, 0)) {
+                        player.setAttached(SECONDS_LEFT, seconds);
+                    }
                 }
             }
         });

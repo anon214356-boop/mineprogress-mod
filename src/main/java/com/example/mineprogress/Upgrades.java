@@ -36,7 +36,9 @@ public final class Upgrades {
         WEALTH("Богатство", "+5% монет за уровень", Items.GOLD_INGOT, 20, 28),
         SPEED("Скорость", "+5% скорости копания за уровень", Items.SUGAR, 20, 30),
         RADIUS("Радиус", "2x2, 3x3, 4x4, 5x5. Боковые блоки за полцены", Items.TNT, 4, 32),
-        COMBO("Комбо", "Дольше держится и растёт до x2, x3, x5, x10", Items.BLAZE_POWDER, 4, 34);
+        COMBO("Комбо", "Дольше держится и растёт до x2, x3, x5, x10", Items.BLAZE_POWDER, 4, 34),
+        DUST("Пыль", "Шанс найти пыль: 1%, 2%, 5%", Items.GLOWSTONE_DUST, 3, 27),
+        FORTUNE("Двойная добыча", "5/10/20/30% удвоить добычу из руды", Items.EMERALD, 4, 35);
 
         private final String title;
         private final String about;
@@ -55,6 +57,12 @@ public final class Upgrades {
 
         /** Price of the next level in whole coins. */
         private long price(int level) {
+            if (this == DUST) {
+                return 1000L << level;
+            }
+            if (this == FORTUNE) {
+                return 5000L << level;
+            }
             if (this == COMBO) {
                 return 2000L << level;
             }
@@ -115,6 +123,25 @@ public final class Upgrades {
             return true;
         }
         return false;
+    }
+
+    /** Removes all upgrades and returns half of the coins spent on them. */
+    static void reset(ServerPlayer player) {
+        long spent = 0;
+        for (Kind kind : Kind.values()) {
+            for (int level = 0; level < level(player, kind); level++) {
+                spent += kind.price(level);
+            }
+        }
+        if (spent == 0 || !Dust.spend(player, 5)) {
+            return;
+        }
+        for (Kind kind : Kind.values()) {
+            player.setAttached(kind.saved, 0);
+        }
+        applySpeed(player);
+        MineCoins.add(player, spent * 50);
+        player.sendSystemMessage(Component.literal("Улучшения сброшены, возвращено " + spent / 2 + " MC."));
     }
 
     private static void applySpeed(ServerPlayer player) {

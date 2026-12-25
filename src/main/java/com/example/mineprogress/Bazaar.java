@@ -34,6 +34,8 @@ public final class Bazaar {
 
     private static final BlockPos ENCHANTS = new BlockPos(0, FLOOR + 1, 5);
 
+    private static final BlockPos WHEEL = new BlockPos(-5, FLOOR + 1, 0);
+
     /** Where to send the player back to. */
     private static final AttachmentType<GlobalPos> RETURN = AttachmentRegistry.create(
             ResourceLocation.fromNamespaceAndPath(MineProgressMod.MOD_ID, "return_pos"),
@@ -62,6 +64,11 @@ public final class Bazaar {
             if (level.dimension() == LEVEL && hit.getBlockPos().equals(ENCHANTS)
                     && player instanceof ServerPlayer serverPlayer) {
                 Enchants.openShop(serverPlayer);
+                return InteractionResult.SUCCESS;
+            }
+            if (level.dimension() == LEVEL && hit.getBlockPos().equals(WHEEL)
+                    && player instanceof ServerPlayer serverPlayer) {
+                Wheel.open(serverPlayer);
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
@@ -99,6 +106,7 @@ public final class Bazaar {
         bazaar.setBlockAndUpdate(SHOP, Blocks.EMERALD_BLOCK.defaultBlockState());
         player.setAttached(RETURN, GlobalPos.of(player.level().dimension(), player.blockPosition()));
         bazaar.setBlockAndUpdate(ENCHANTS, Blocks.LAPIS_BLOCK.defaultBlockState());
+        bazaar.setBlockAndUpdate(WHEEL, Blocks.GOLD_BLOCK.defaultBlockState());
         move(player, bazaar, 0.5, FLOOR + 1, 0.5);
         player.sendSystemMessage(Component.literal("Базар Шахтёра. Магазин: нажмите правой кнопкой на изумрудный блок."));
         return 1;

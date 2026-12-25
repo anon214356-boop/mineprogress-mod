@@ -21,6 +21,6 @@ public class BlockDropsMixin {
             at = @At("RETURN"), cancellable = true)
     private static void mineprogress$smelt(BlockState state, ServerLevel level, BlockPos pos, BlockEntity blockEntity,
                                            Entity entity, ItemStack tool, CallbackInfoReturnable<List<ItemStack>> cir) {
-        cir.setReturnValue(AutoSmelt.convert(entity, cir.getReturnValue()));
+        cir.setReturnValue(AutoSmelt.convert(entity, state, cir.getReturnValue()));
     }
 }

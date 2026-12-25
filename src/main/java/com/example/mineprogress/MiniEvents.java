@@ -38,6 +38,7 @@ public final class MiniEvents {
                     Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE)),
             new Type("Незерская буря", "Блоки и руды Незера: +75% монет", 75, 120, Set.of(Blocks.NETHERRACK, Blocks.NETHER_QUARTZ_ORE,
                     Blocks.NETHER_GOLD_ORE, Blocks.ANCIENT_DEBRIS)),
+            new Type("Пылевая буря", "Шанс найти пыль x3", 0, 120, Set.of()),
             new Type("Двойной удар", "Все блоки: монеты x2", 100, 90, Set.of())
     };
 
@@ -74,7 +75,15 @@ public final class MiniEvents {
     }
 
     static boolean isDoubleStrike() {
-        return active != null && active.blocks().isEmpty();
+        return active != null && active.blocks().isEmpty() && active.bonus() > 0;
+    }
+
+    static boolean isActive() {
+        return active != null;
+    }
+
+    static int dustFactor() {
+        return active != null && active.name().equals("Пылевая буря") ? 3 : 1;
     }
 
     private static int pause() {
