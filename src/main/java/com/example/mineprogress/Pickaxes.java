@@ -224,6 +224,7 @@ public final class Pickaxes {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         stack.set(DataComponents.ITEM_NAME, Component.literal(TIERS[tier].name()));
         stack.set(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+        Enchants.apply(player, stack);
         if (!player.getInventory().add(stack)) {
             player.drop(stack, false);
         }

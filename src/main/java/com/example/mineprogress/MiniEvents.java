@@ -6,6 +6,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,22 +23,22 @@ import java.util.concurrent.ThreadLocalRandom;
 /** One global bonus at a time, every 10-20 minutes. */
 public final class MiniEvents {
     /** bonus is in percent; an empty set of blocks means every block. */
-    private record Type(String name, int bonus, int seconds, Set<Block> blocks) {
+    private record Type(String name, String about, int bonus, int seconds, Set<Block> blocks) {
     }
 
     private static final Type[] TYPES = {
-            new Type("Каменная лихорадка", 50, 120, Set.of(Blocks.STONE, Blocks.COBBLESTONE,
+            new Type("Каменная лихорадка", "Камень и булыжник: +50% монет", 50, 120, Set.of(Blocks.STONE, Blocks.COBBLESTONE,
                     Blocks.ANDESITE, Blocks.DIORITE, Blocks.GRANITE)),
-            new Type("Глубинный резонанс", 75, 120, Set.of(Blocks.DEEPSLATE, Blocks.TUFF, Blocks.CALCITE,
+            new Type("Глубинный резонанс", "Глубинный сланец и туф: +75% монет", 75, 120, Set.of(Blocks.DEEPSLATE, Blocks.TUFF, Blocks.CALCITE,
                     Blocks.BASALT, Blocks.BLACKSTONE, Blocks.MOSS_BLOCK)),
-            new Type("Золотая лихорадка", 100, 120, Set.of(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE,
+            new Type("Золотая лихорадка", "Железная и золотая руда: +100% монет", 100, 120, Set.of(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE,
                     Blocks.GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE)),
-            new Type("Алмазный шторм", 150, 90, Set.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE,
+            new Type("Алмазный шторм", "Алмазы, изумруды, лазурит: +150% монет", 150, 90, Set.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE,
                     Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE,
                     Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE)),
-            new Type("Незерская буря", 75, 120, Set.of(Blocks.NETHERRACK, Blocks.NETHER_QUARTZ_ORE,
+            new Type("Незерская буря", "Блоки и руды Незера: +75% монет", 75, 120, Set.of(Blocks.NETHERRACK, Blocks.NETHER_QUARTZ_ORE,
                     Blocks.NETHER_GOLD_ORE, Blocks.ANCIENT_DEBRIS)),
-            new Type("Двойной удар", 100, 90, Set.of())
+            new Type("Двойной удар", "Все блоки: монеты x2", 100, 90, Set.of())
     };
 
     private static final ServerBossEvent BAR = new ServerBossEvent(Component.empty(),
@@ -70,6 +73,10 @@ public final class MiniEvents {
         return active.bonus();
     }
 
+    static boolean isDoubleStrike() {
+        return active != null && active.blocks().isEmpty();
+    }
+
     private static int pause() {
         return ThreadLocalRandom.current().nextInt(10 * 60 * 20, 20 * 60 * 20 + 1);
     }
@@ -77,8 +84,17 @@ public final class MiniEvents {
     private static void start(MinecraftServer server, Type type) {
         active = type;
         ticksLeft = type.seconds() * 20;
-        server.getPlayerList().broadcastSystemMessage(Component.literal(
-                "Событие: " + type.name() + "! +" + type.bonus() + "% монет"), false);
+        announce(server, type.name(), type.about());
+    }
+
+    /** Large text in the middle of the screen for every player. */
+    private static void announce(MinecraftServer server, String title, String subtitle) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 70, 20));
+            player.connection.send(new ClientboundSetSubtitleTextPacket(Component.literal(subtitle)));
+            player.connection.send(new ClientboundSetTitleTextPacket(
+                    Component.literal(title).withStyle(style -> style.withColor(0xFFD700))));
+        }
     }
 
     private static void tick(MinecraftServer server) {
@@ -90,15 +106,14 @@ public final class MiniEvents {
             return;
         }
         if (ticksLeft <= 0) {
-            server.getPlayerList().broadcastSystemMessage(
-                    Component.literal("Событие закончилось: " + active.name()), false);
+            announce(server, "Событие закончилось", active.name());
             active = null;
             BAR.removeAllPlayers();
             ticksLeft = pause();
             return;
         }
         if (ticksLeft % 20 == 0) {
-            BAR.setName(Component.literal(active.name() + " — " + ticksLeft / 20 + " с"));
+            BAR.setName(Component.literal(active.about() + " (" + ticksLeft / 20 + " с)"));
             BAR.setProgress(ticksLeft / (active.seconds() * 20.0f));
             // Re-add everyone so that players who joined or respawned see the bar.
             BAR.removeAllPlayers();

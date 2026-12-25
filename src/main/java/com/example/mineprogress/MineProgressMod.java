@@ -14,5 +14,6 @@ public class MineProgressMod implements ModInitializer {
         Upgrades.register();
         Combo.register();
         MiniEvents.register();
+        Enchants.register();
     }
 }

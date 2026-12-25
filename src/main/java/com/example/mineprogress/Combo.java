@@ -14,8 +14,6 @@ import java.util.UUID;
 
 /** Mining without long pauses raises a multiplier. */
 public final class Combo {
-    private static final int[] BLOCKS = {10, 20, 30, 50, 80, 130, 200};
-    private static final int[] STEPS = {11, 12, 15, 20, 30, 50, 100}; // tenths
     private static final int[] SECONDS = {15, 30, 60, 120, 120};
     private static final int[] CAPS = {15, 20, 30, 50, 100};
 
@@ -43,16 +41,22 @@ public final class Combo {
         });
     }
 
+    /** Multiplier in tenths: +0.1 every 4 blocks up to x3, then every 2 blocks. */
+    private static int steps(int count) {
+        if (count < 10) {
+            return 10;
+        }
+        return count < 86 ? 11 + (count - 10) / 4 : 30 + (count - 86) / 2;
+    }
+
     /** Counts one block mined by hand. */
     static void hit(ServerPlayer player) {
         int level = Upgrades.level(player, Upgrades.Kind.COMBO);
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
-        state.count++;
+        // Counted in half blocks, so that Momentum can add one and a half.
+        state.count += Enchants.active(player, Enchants.Kind.MOMENTUM) > 0 ? 3 : 2;
         state.ticksLeft = SECONDS[level] * 20;
-        int multiplier = 10;
-        for (int i = 0; i < BLOCKS.length && state.count >= BLOCKS[i]; i++) {
-            multiplier = Math.min(STEPS[i], CAPS[level]);
-        }
+        int multiplier = Math.min(steps(state.count / 2), CAPS[level]);
         if (multiplier != player.getAttachedOrElse(MULTIPLIER, 10)) {
             player.setAttached(MULTIPLIER, multiplier);
         }

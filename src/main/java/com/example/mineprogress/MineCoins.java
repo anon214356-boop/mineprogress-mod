@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.brigadier.arguments.LongArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -55,7 +57,8 @@ public final class MineCoins {
     /** Full price of one block with the pickaxe and wealth bonuses, in hundredths. */
     static long reward(ServerPlayer player, BlockState state) {
         long value = BlockValues.of(state) * Pickaxes.multiplier(player) / 10;
-        value = value * (100 + 5 * Upgrades.level(player, Upgrades.Kind.WEALTH)) / 100;
+        value = value * (100 + 5 * Upgrades.level(player, Upgrades.Kind.WEALTH)
+                + 5 * Enchants.active(player, Enchants.Kind.PROSPECTOR)) / 100;
         // The combo does not multiply the event bonus. One block gives at most 100 000 MC.
         long total = value * player.getAttachedOrElse(Combo.MULTIPLIER, 10) / 10
                 + value * MiniEvents.bonus(state) / 100;
@@ -84,7 +87,14 @@ public final class MineCoins {
         }
         if (player instanceof ServerPlayer serverPlayer) {
             Combo.hit(serverPlayer);
-            add(serverPlayer, reward(serverPlayer, state));
+            long reward = reward(serverPlayer, state);
+            if (Enchants.active(serverPlayer, Enchants.Kind.JACKPOT) > 0 && !MiniEvents.isDoubleStrike()
+                    && ThreadLocalRandom.current().nextInt(200) == 0) {
+                reward = Math.min(reward * 10, 10_000_000L);
+                serverPlayer.displayClientMessage(Component.literal("Джекпот! x10"), true);
+            }
+            add(serverPlayer, reward);
+            Enchants.extras(level, serverPlayer, pos, state);
             Upgrades.mineArea(level, serverPlayer, pos);
         }
     }

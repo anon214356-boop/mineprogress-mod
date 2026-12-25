@@ -142,20 +142,30 @@ public final class Upgrades {
             for (int b = -(size - 1) / 2; b <= size / 2; b++) {
                 BlockPos pos = center.relative(right, a).relative(up, b);
                 BlockState state = level.getBlockState(pos);
-                if (pos.equals(center) || !canBreak(level, pos, state, tool)) {
-                    continue;
-                }
-                List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, tool);
-                if (level.destroyBlock(pos, false)) {
-                    for (ItemStack drop : drops) {
-                        if (!player.getInventory().add(drop)) {
-                            player.drop(drop, false);
-                        }
-                    }
-                    MineCoins.add(player, MineCoins.reward(player, state) / 2);
+                if (!pos.equals(center)) {
+                    breakExtra(level, player, pos, state);
                 }
             }
         }
+    }
+
+    /** Breaks one more block for half price, giving its drops to the player. */
+    static boolean breakExtra(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state) {
+        ItemStack tool = player.getMainHandItem();
+        if (level.dimension() == Bazaar.LEVEL || !canBreak(level, pos, state, tool)) {
+            return false;
+        }
+        List<ItemStack> drops = Block.getDrops(state, level, pos, null, player, tool);
+        if (!level.destroyBlock(pos, false)) {
+            return false;
+        }
+        for (ItemStack drop : drops) {
+            if (!player.getInventory().add(drop)) {
+                player.drop(drop, false);
+            }
+        }
+        MineCoins.add(player, MineCoins.reward(player, state) / 2);
+        return true;
     }
 
     /** Never chests or other blocks with contents, bedrock, or anything a player built. */
